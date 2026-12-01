@@ -216,7 +216,7 @@ limitations under the License.
 
 
 ========================================================================
-brotlicffi 1.2.0.2
+brotlicffi 1.2.1.0
 License: MIT
 Homepage: https://github.com/python-hyper/brotlicffi
 ========================================================================
@@ -243,7 +243,7 @@ THE SOFTWARE.
 
 
 ========================================================================
-certifi 2026.7.22
+certifi 2026.11.20
 License: MPL-2.0
 Homepage: https://github.com/certifi/python-certifi
 ========================================================================
@@ -271,7 +271,7 @@ one at http://mozilla.org/MPL/2.0/.
 
 
 ========================================================================
-charset-normalizer 3.5.1
+charset-normalizer 3.5.3
 License: MIT
 ========================================================================
 
@@ -299,7 +299,7 @@ SOFTWARE.
 
 
 ========================================================================
-cryptography 50.0.0
+cryptography 50.0.2
 License: Apache-2.0 OR BSD-3-Clause
 ========================================================================
 
@@ -337,7 +337,7 @@ THE SOFTWARE.
 
 
 ========================================================================
-truststore 0.10.4
+truststore 0.10.5
 License: MIT
 ========================================================================
 
@@ -399,7 +399,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 ========================================================================
-CPython 3.12.13 runtime (libpython)
+CPython 3.12.16 runtime (libpython)
 License: PSF-2.0
 Homepage: https://www.python.org/
 Note: Bundled in the Linux build only.
@@ -1130,10 +1130,10 @@ Note: Bundled in the Linux build only.
 
 
 ========================================================================
-OpenSSL 4.0.1 (statically linked into the cryptography package)
+OpenSSL 4.0.3 (statically linked into the cryptography package)
 License: Apache-2.0
 Homepage: https://www.openssl.org/
-Note: Statically linked inside the cryptography 50.0.0 package's compiled extension, on all platforms. This is a separate, independently versioned copy of OpenSSL from the one listed above for the Linux build -- detected here from cryptography's own bundled SBOM (sboms/sbom.json) at THIRD_PARTY_LICENSES generation time, so it tracks whatever OpenSSL version the installed cryptography release vendors.
+Note: Statically linked inside the cryptography 50.0.2 package's compiled extension, on all platforms. This is a separate, independently versioned copy of OpenSSL from the one listed above for the Linux build -- detected here from cryptography's own bundled SBOM (sboms/sbom.json) at THIRD_PARTY_LICENSES generation time, so it tracks whatever OpenSSL version the installed cryptography release vendors.
 ========================================================================
 
                                  Apache License
