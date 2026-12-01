@@ -697,6 +697,19 @@ class _RoutingMixin:
         present, otherwise our own authoritative per-request _scheme()."""
         return self._header("X-Forwarded-Proto") or self._scheme()
 
+    def _effective_host(self) -> str:
+        """The host the browser actually used, to report as X-Forwarded-Host
+        and to build absolute URLs from: an explicit X-Forwarded-Host from a
+        front end in front of us wins over our own Host header. This matters
+        for front ends that rewrite Host — the dev tunnels edge (VS Code
+        Remote - Tunnels port forwarding) delivers Host: localhost:<port>
+        and carries the public tunnel host only in X-Forwarded-Host, so
+        trusting Host alone yields an http://localhost:<port>/oauth2/callback
+        redirect_uri that the browser can't reach. Only the first entry of a
+        comma-separated (multi-hop) value is used — the client-facing one."""
+        fwd = self._header("X-Forwarded-Host").split(",")[0].strip()
+        return fwd or self._header("Host")
+
     # --- Routing ---
 
     def _cors_response_headers(self) -> "list[tuple[str, str]]":
@@ -841,7 +854,7 @@ class _RoutingMixin:
                 bearer_token=bearer_token,
                 real_ip=self._client_ip(),
                 proto=self._header("X-Forwarded-Proto") or _DEFAULT_PROTO,
-                host=self._header("Host"),
+                host=self._effective_host(),
                 uri=self.path,
             )
             if auth_result is not None:
@@ -1040,7 +1053,7 @@ class _RoutingMixin:
                 cookie=self._header("Cookie"),
                 real_ip=self._client_ip(),
                 proto=self._header("X-Forwarded-Proto") or _DEFAULT_PROTO,
-                host=self._header("Host"),
+                host=self._effective_host(),
                 uri=self.path,
             )
         if not auth_result:
@@ -1162,7 +1175,7 @@ class _RoutingMixin:
             bearer_token=access_token,
             real_ip=self._client_ip(),
             proto=self._header("X-Forwarded-Proto") or _DEFAULT_PROTO,
-            host=self._header("Host"),
+            host=self._effective_host(),
             uri=self.path,
         )
         if auth_result is None:
@@ -1216,7 +1229,7 @@ class _RoutingMixin:
         provider_logout_url = _build_provider_logout_url(
             normalized, rd,
             proto=self._header("X-Forwarded-Proto") or _DEFAULT_PROTO,
-            host=self._header("Host"),
+            host=self._effective_host(),
         )
         if provider_logout_url:
             self._redirect(provider_logout_url)
@@ -1233,7 +1246,7 @@ class _RoutingMixin:
             cookie=self._header("Cookie"),
             real_ip=self._client_ip(),
             proto=self._header("X-Forwarded-Proto") or _DEFAULT_PROTO,
-            host=self._header("Host"),
+            host=self._effective_host(),
             uri=self.path,
         )
         if not auth_result:
@@ -1253,7 +1266,7 @@ class _RoutingMixin:
                 cookie=self._header("Cookie"),
                 real_ip=self._client_ip(),
                 proto=self._header("X-Forwarded-Proto") or _DEFAULT_PROTO,
-                host=self._header("Host"),
+                host=self._effective_host(),
                 uri=self.path,
             ) or {}
         principal_raw = auth_result.get("X-MS-CLIENT-PRINCIPAL", "")
@@ -1283,7 +1296,7 @@ class _RoutingMixin:
         # HTTP/2 clients with no Host header at all, wrong-host) redirect_uri.
         oauth2_headers = {
             "X-Forwarded-Proto": self._effective_proto(),
-            "X-Forwarded-Host": self._header("Host"),
+            "X-Forwarded-Host": self._effective_host(),
         }
         if path == "/oauth2/auth":
             self._send_empty(404)
@@ -1378,7 +1391,7 @@ class _RoutingMixin:
                 cookie=self._header("Cookie"),
                 real_ip=self._client_ip(),
                 proto=self._header("X-Forwarded-Proto") or _DEFAULT_PROTO,
-                host=self._header("Host"),
+                host=self._effective_host(),
                 uri=self.path,
             )
             if auth_result is None:
@@ -1387,7 +1400,7 @@ class _RoutingMixin:
         extra: dict[str, str] = {
             "X-Real-IP":               self._client_ip(),
             "X-Forwarded-Proto":       self._header("X-Forwarded-Proto") or _DEFAULT_PROTO,
-            "X-Forwarded-Host":        self._header("Host"),
+            "X-Forwarded-Host":        self._effective_host(),
             "X-MS-CLIENT-PRINCIPAL-IDP":  _idp_auth_provider(idp),
             "X-Easyauth-User-Id-Claim":   _idp_user_id_claim(idp),
         }
