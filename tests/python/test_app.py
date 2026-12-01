@@ -614,3 +614,31 @@ class TestBearerTokenFromRequest:
             "Authorization": "Bearer the-bearer-token",
         })
         assert req._bearer_token_from_request() == "the-zumo-token"
+
+
+# ---------------------------------------------------------------------------
+# _RoutingMixin._effective_host — X-Forwarded-Host vs. Host
+# ---------------------------------------------------------------------------
+
+class TestEffectiveHost:
+    def test_host_header_used_without_forwarded_host(self):
+        assert _StubRequest({"Host": "localhost:8000"})._effective_host() == "localhost:8000"
+
+    def test_forwarded_host_wins_over_rewritten_host(self):
+        # dev tunnels edge (VS Code Remote - Tunnels): Host is rewritten to
+        # localhost, the public tunnel host arrives only in X-Forwarded-Host.
+        req = _StubRequest({
+            "Host": "localhost:8000",
+            "X-Forwarded-Host": "abcd1234-8000.jpe1.devtunnels.ms",
+        })
+        assert req._effective_host() == "abcd1234-8000.jpe1.devtunnels.ms"
+
+    def test_multi_hop_forwarded_host_uses_first_entry(self):
+        req = _StubRequest({
+            "Host": "localhost:8000",
+            "X-Forwarded-Host": "public.example.com, internal.example.com",
+        })
+        assert req._effective_host() == "public.example.com"
+
+    def test_neither_header_returns_empty(self):
+        assert _StubRequest({})._effective_host() == ""
